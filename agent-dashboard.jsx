@@ -249,9 +249,13 @@ function esc(s) {
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 function renderMd(text) {
+  // Escape the whole string first so any raw HTML in the model output is
+  // neutralised before the markdown transforms below add their own tags (AD-2).
+  // Prevents script/markup injection via dangerouslySetInnerHTML.
+  text = esc(text);
   text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_,lang,code) => {
     const l = lang || "code";
-    return `<div class="code-wrap"><div class="code-lang-bar"><span style="color:#38bdf8">${l}</span><button class="code-copy-btn" onclick="__cpCode(this)">Copy</button></div><pre><code>${esc(code.trim())}</code></pre></div>`;
+    return `<div class="code-wrap"><div class="code-lang-bar"><span style="color:#38bdf8">${l}</span><button class="code-copy-btn" onclick="__cpCode(this)">Copy</button></div><pre><code>${code.trim()}</code></pre></div>`;
   });
   text = text.replace(/`([^`]+)`/g, `<code class="inline-code">$1</code>`);
   text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
